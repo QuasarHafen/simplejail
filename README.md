@@ -7,38 +7,32 @@
 ![Loader](https://img.shields.io/badge/Loader-Fabric-DBD0B4)
 ![Side](https://img.shields.io/badge/Side-Server-blue)
 
-Eine schlanke, **rein serverseitige** Jail-Mod für Fabric. Admins sperren
-Spieler in Zellen oder auf ein ganzes Gefängnis-Gelände, mit Haftzeit,
-Grund und automatischer Rückkehr an den alten Ort. Spieler brauchen
-**keine** Mod auf dem Client.
+Eine schlanke, **rein serverseitige** Jail-Mod für Fabric. Admins sperren Spieler in
+Zellen oder auf ein ganzes Gefängnis-Gelände, mit Haftzeit, Grund und automatischer
+Rückkehr an den alten Ort. Spieler brauchen **keine** Mod auf dem Client.
 
 > [!NOTE]
 > **Downloads gibt es auch auf [Modrinth](https://modrinth.com/mod/simplejail) und
 > [CurseForge](https://www.curseforge.com/minecraft/mc-mods/simplejail).**
-> Alle drei Seiten bekommen bei jedem Release dieselbe Jar. Wer Updates
-> automatisch über einen Launcher oder AutoModpack bezieht, nimmt am besten
-> Modrinth.
+> Alle drei Seiten bekommen bei jedem Release dieselbe Jar. Wer Updates automatisch
+> über einen Launcher oder AutoModpack bezieht, nimmt am besten Modrinth.
 
 ---
 
 ## Funktionen
 
 - **Mehrere Jails/Zellen**, jeweils mit eigenem Bewegungsradius
-- **Gefängnis-Gelände:** Gefangene bewegen sich frei im ganzen Gelände
-  (Hof, Kantine …),
+- **Gefängnis-Gelände:** Gefangene bewegen sich frei im ganzen Gelände (Hof, Kantine …),
   die Grenze wirkt wie eine unsichtbare Wand
-- **Haftzeit** (`30m`, `1h30m`, `2d`, `perm`), läuft nur, solange der
-  Gefangene online ist.
+- **Haftzeit** (`30m`, `1h30m`, `2d`, `perm`), läuft nur, solange der Gefangene online ist.
   Bei Ablauf wird er automatisch freigelassen
 - **Grund** und Admin werden gespeichert (`/jailinfo`)
-- **Rückkehr:** Position, Dimension und Spielmodus werden gemerkt und beim
-  Freilassen
+- **Rückkehr:** Position, Dimension und Spielmodus werden gemerkt und beim Freilassen
   wiederhergestellt, auch wenn der Spieler gerade offline ist
 - **Ausbruchsicher:** Wer sich zu weit entfernt oder in einer anderen Dimension landet,
-  wird sofort zurückgeholt. Tod, `/home`, Portale, Enderperlen, Chorusfrucht,
-  Elytra und Ausloggen bringen also nichts
-- Optional: Abenteuermodus, Unverwundbarkeit, PvP- und Item-Sperre,
-  Chat-Mute,
+  wird sofort zurückgeholt. Tod, `/home`, Portale, Enderperlen, Chorusfrucht, Elytra und
+  Ausloggen bringen also nichts
+- Optional: Abenteuermodus, Unverwundbarkeit, PvP- und Item-Sperre, Chat-Mute,
   Ankündigung an alle
 - Restzeit in der Actionbar, Tab-Vervollständigung für alle Befehle
 - Daten überleben Neustarts (`config/simplejail.json`)
@@ -49,8 +43,8 @@ Grund und automatischer Rückkehr an den alten Ort. Spieler brauchen
 2. In den `mods`-Ordner des **Servers** legen
 3. Voraussetzung: [Fabric API](https://modrinth.com/mod/fabric-api)
 
-| Eigenschaft | Wert |
-| --- | --- |
+| | |
+|---|---|
 | Minecraft | 26.3 |
 | Loader | Fabric Loader ≥ 0.20.1 |
 | Abhängigkeit | Fabric API |
@@ -62,11 +56,11 @@ Grund und automatischer Rückkehr an den alten Ort. Spieler brauchen
 Alle Befehle brauchen OP-Level 2.
 
 | Befehl | Wirkung |
-| --- | --- |
+|---|---|
 | `/setjail <name> [radius]` | Jail/Zelle an deiner Position anlegen oder verschieben |
-| `/jailarea <name> pos1\|pos2` | Gefängnis-Gelände an deiner Position aufspannen |
+| `/jailarea <name> pos1\|pos2` | Gefängnis-Gelände (Quader) an deiner Position aufspannen |
 | `/jailarea <name> delete` | Gelände löschen |
-| `/jail <spieler> [jail] [dauer] [grund]` | Einsperren |
+| `/jail <spieler> [jail] [dauer] [grund]` | Einsperren, alles nach dem Spieler ist optional |
 | `/unjail <spieler>` | Freilassen, zurück an den alten Ort (auch offline) |
 | `/jailinfo <spieler>` | Jail, Restzeit, Grund, wer/wann, Rückkehrort |
 | `/jails` | Übersicht über alle Jails, Gelände und Gefangenen (● = online) |
@@ -79,29 +73,28 @@ Alle Befehle brauchen OP-Level 2.
 
 ### Beispiele
 
-```text
+```
 /setjail knast
 /jail Tim                         unbefristet, Standard-Jail
 /jail Tim 30m Griefing            Jail-Name weglassbar, wenn es nur eins gibt
 /jail Tim knast 1d2h Spawn zerstört
-/jail Tim knast perm              Haft ändern, alter Ort bleibt gespeichert
+/jail Tim knast perm              erneutes /jail ändert nur die Haft, der alte Ort bleibt gespeichert
 /unjail Tim
 ```
 
 ### Gefängnis mit Zellen
 
-```text
+```
 /jailarea knast pos1     an eine untere Ecke des Geländes stellen (Fundament)
-/jailarea knast pos2     gegenüberliegende obere Ecke (Dachhöhe)
+/jailarea knast pos2     an die gegenüberliegende obere Ecke (Dachhöhe)
 /setjail zelle1          in Zelle 1 stellen, wird automatisch mit "knast" verknüpft
 /setjail zelle2
 /jail Tim zelle1 2h Griefing
 ```
 
-Tim startet in Zelle 1 und darf sich im ganzen Gelände bewegen.
-Wer die Grenze überschreitet, wird auf seine letzte gültige Position zurückgesetzt.
-Das Gelände ist ein
-Quader und begrenzt auch die Höhe. Setze `pos2` mindestens auf Dachhöhe.
+Tim startet in Zelle 1 und darf sich im ganzen Gelände bewegen. Wer die Grenze
+überschreitet, wird auf seine letzte gültige Position zurückgesetzt. Das Gelände ist ein
+Quader und begrenzt auch die Höhe, setz `pos2` also mindestens auf Dachhöhe.
 Zellen außerhalb eines Geländes nutzen weiter ihren Radius.
 
 ## Optionen
@@ -109,7 +102,7 @@ Zellen außerhalb eines Geländes nutzen weiter ihren Radius.
 Umschalten per `/jails option <name> <true|false>`.
 
 | Option | Standard | Bedeutung |
-| --- | :---: | --- |
+|---|:---:|---|
 | `returnOnRelease` | ✔ | nach Freilassung an den alten Ort |
 | `adventureMode` | ✔ | kein Abbauen/Bauen im Jail |
 | `invulnerable` | ✔ | Gefangene nehmen keinen Schaden |
@@ -132,20 +125,16 @@ Die Jar liegt danach in `build/libs/`. Benötigt JDK 25.
 ## Hinweise
 
 - Die Meldungen im Spiel sind derzeit **nur auf Deutsch**.
-- Bei Updates von 1.x werden alte Daten automatisch als Jail `default`
-  übernommen.
-- Fehler und Wünsche bitte als
-  [Issue](https://github.com/QuasarHafen/simplejail/issues) melden.
+- Fehler und Wünsche bitte als [Issue](https://github.com/QuasarHafen/simplejail/issues) melden.
 
 ---
 
 ### English
 
 SimpleJail is a lightweight, **server-side only** jail mod for Fabric 26.3: multiple
-cells, whole prison areas with an invisible border, jail durations, reasons,
-and automatic return to the previous location. No client mod required.
-In-game messages are currently German only. Available on
-**[Modrinth](https://modrinth.com/mod/simplejail)**,
+cells, whole prison areas with an invisible border, jail durations, reasons, and
+automatic return to the previous location. No client mod required. In-game messages are
+currently German only. Available on **[Modrinth](https://modrinth.com/mod/simplejail)**,
 **[CurseForge](https://www.curseforge.com/minecraft/mc-mods/simplejail)** and
 [GitHub Releases](https://github.com/QuasarHafen/simplejail/releases).
 
