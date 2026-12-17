@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "simplejail",
+  "version": "${version}",
+  "name": "SimpleJail",
+  "description": "Admin-Jail: haelt Spieler per Teleport-Loop an einem festen Punkt fest.",
+  "authors": ["SMP"],
+  "license": "MIT",
+  "environment": "server",
+  "entrypoints": {
+    "main": ["de.smp.simplejail.SimpleJail"]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "~26.3",
+    "fabric-api": "*",
+    "java": ">=25"
+  }
+}
