@@ -148,7 +148,8 @@ public class SimpleJail implements ModInitializer {
             boolean fullSecond = ticks % 20 == 0;
             List<String> expired = new ArrayList<>();
 
-            for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+            // Kopie: ein Kick (z. B. durch die Jail-Bestaetigung) veraendert sonst die Liste waehrend der Schleife
+            for (ServerPlayer p : new ArrayList<>(server.getPlayerList().getPlayers())) {
                 JailData.Prisoner pr = active(p);
                 if (pr == null) continue;
                 JailData.Jail jail = data.jails.get(pr.jail);
