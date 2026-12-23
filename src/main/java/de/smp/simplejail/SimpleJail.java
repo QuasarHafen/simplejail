@@ -39,6 +39,8 @@ public class SimpleJail implements ModInitializer {
 
     static JailData data = new JailData();
     static boolean dirty;
+    /** Server faehrt herunter: Verbindungsabbrueche zaehlen dann nicht fuer die Jail-Bestaetigung. */
+    static boolean stopping;
     private static long ticks;
     /** Letzte gueltige Position im Gelaende (nur im Speicher). */
     private static final Map<UUID, JailData.Loc> lastInside = new HashMap<>();
@@ -50,7 +52,11 @@ public class SimpleJail implements ModInitializer {
         CommandRegistrationCallback.EVENT.register((dispatcher, registry, env) -> JailCommands.register(dispatcher));
         ServerTickEvents.END_SERVER_TICK.register(SimpleJail::tick);
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> onJoin(server, handler.getPlayer()));
-        ServerLifecycleEvents.SERVER_STOPPING.register(server -> JailData.save(data));
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+            RejoinConfirm.onDisconnect(handler.getPlayer());
+            RejoinConfirm.forget(handler.getPlayer().getUUID());
+        });
+        ServerLifecycleEvents.SERVER_STOPPING.register(server -> { stopping = true; JailData.save(data); });
 
         // Schutz / Einschraenkungen fuer Gefangene
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
@@ -60,6 +66,7 @@ public class SimpleJail implements ModInitializer {
         UseItemCallback.EVENT.register((player, world, hand) ->
             data.settings.blockItemUse && isJailed(player) ? InteractionResult.FAIL : InteractionResult.PASS);
         ServerMessageEvents.ALLOW_CHAT_MESSAGE.register((message, sender, params) -> {
+            if (RejoinConfirm.handleChat(sender, message.signedContent())) return false;
             if (data.settings.muteChat && isJailed(sender)) {
                 sender.connection.send(new ClientboundSetActionBarTextPacket(msg("§cIm Jail kannst du nicht chatten.")));
                 return false;
@@ -121,6 +128,7 @@ public class SimpleJail implements ModInitializer {
     }
 
     private static void finishRelease(MinecraftServer server, ServerPlayer p, JailData.Prisoner pr) {
+        RejoinConfirm.forget(p.getUUID());
         lastInside.remove(p.getUUID());
         if (pr.prevGameMode != null) {
             try { p.setGameMode(GameType.valueOf(pr.prevGameMode)); } catch (IllegalArgumentException ignored) {}
@@ -169,6 +177,7 @@ public class SimpleJail implements ModInitializer {
                     if (data.settings.adventureMode && p.gameMode.getGameModeForPlayer() != GameType.ADVENTURE) {
                         p.setGameMode(GameType.ADVENTURE);
                     }
+                    if (RejoinConfirm.tick(server, p, ticks)) continue; // Bestaetigung offen: Zeit steht
                     if (pr.remainingSec > 0) {
                         pr.remainingSec--;
                         dirty = true;
@@ -208,6 +217,7 @@ public class SimpleJail implements ModInitializer {
         enforce(server, p, jail);
         p.sendSystemMessage(msg("§cDu bist im Jail. §7Restzeit: §f" + Durations.format(pr.remainingSec)
             + " §7– Grund: §f" + pr.reason));
+        RejoinConfirm.onJoin(server, p, pr, ticks);
     }
 
     // ================================================================ Helfer

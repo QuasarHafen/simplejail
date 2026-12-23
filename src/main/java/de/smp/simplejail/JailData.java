@@ -68,6 +68,24 @@ public class JailData {
         Loc returnTo;               // Wo er vor dem Jail war
         String prevGameMode;        // Spielmodus vor dem Jail
         boolean pendingRelease;     // Wurde freigelassen, waehrend er offline war
+        boolean needsConfirm;       // Hat die Verbindung im Jail verloren -> muss beim Login bestaetigen
+        int refusals;               // Wie oft die Bestaetigung schon verweigert/verpasst wurde
+    }
+
+    /** Bestaetigung nach Verbindungsabbruch im Jail (config/simplejail.json -> "confirm"). */
+    static class Confirm {
+        boolean enabled = true;
+        /** So lange hat der Gefangene nach dem Login Zeit, mit "ja" zu bestaetigen. */
+        int timeoutSec = 60;
+        /** Pro verpasster Bestaetigung wird die Haft um so viele Sekunden verlaengert (unbefristet bleibt unbefristet). */
+        long penaltySec = 1800;
+        /**
+         * Zusaetzlicher Befehl pro verpasster Bestaetigung, ohne /. Platzhalter: {player} {refusals}.
+         * Befehle mit "automod" laufen nur, wenn SimpleAutoMod installiert ist. Leer = aus.
+         */
+        String penaltyCommand = "automod strike {player} 2 Jail-Bestaetigung verweigert";
+        /** Nach so vielen verpassten Bestaetigungen in Folge wird der Spieler gekickt (0 = nie). */
+        int kickAfter = 3;
     }
 
     /** Einstellungen, aenderbar per /jails option <name> <true|false>. */
@@ -83,6 +101,7 @@ public class JailData {
     }
 
     Settings settings = new Settings();
+    Confirm confirm = new Confirm();
     Map<String, Jail> jails = new TreeMap<>();
     Map<String, Area> areas = new TreeMap<>();
     Map<String, Prisoner> prisoners = new LinkedHashMap<>(); // UUID -> Gefangener
@@ -100,6 +119,7 @@ public class JailData {
             JsonObject o = el.getAsJsonObject();
             JailData d = (o.has("jailed") && !o.has("prisoners")) ? migrateV1(o) : GSON.fromJson(o, JailData.class);
             if (d.settings == null) d.settings = new Settings();
+            if (d.confirm == null) d.confirm = new Confirm();
             if (d.jails == null) d.jails = new TreeMap<>(); else d.jails = new TreeMap<>(d.jails);
             if (d.areas == null) d.areas = new TreeMap<>(); else d.areas = new TreeMap<>(d.areas);
             if (d.prisoners == null) d.prisoners = new LinkedHashMap<>();

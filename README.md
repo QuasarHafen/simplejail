@@ -34,6 +34,9 @@ Rückkehr an den alten Ort. Spieler brauchen **keine** Mod auf dem Client.
   Ausloggen bringen also nichts
 - Optional: Abenteuermodus, Unverwundbarkeit, PvP- und Item-Sperre, Chat-Mute,
   Ankündigung an alle
+- **Bestätigung nach Verbindungsabbruch:** Wer im Jail rausfliegt oder sich ausloggt, muss
+  nach dem Login mit `ja` bestätigen. Sonst wird die Haft verlängert, optional gibt es
+  SimpleAutoMod-Strafpunkte, und nach mehreren Versuchen wird gekickt
 - Restzeit in der Actionbar, Tab-Vervollständigung für alle Befehle
 - Daten überleben Neustarts (`config/simplejail.json`)
 
@@ -68,6 +71,7 @@ Alle Befehle brauchen OP-Level 2.
 | `/deljail <name>` | Jail löschen (nur wenn leer) |
 | `/jails option [name] [true\|false]` | Einstellungen anzeigen/ändern |
 | `/jails reload` | `config/simplejail.json` neu laden |
+| `/jailconfirm` | Gefangener bestätigt nach Verbindungsabbruch (ohne OP) |
 
 **Zeitangaben:** `s m h d w`, kombinierbar (`1h30m`), `perm` = unbefristet.
 
@@ -111,6 +115,29 @@ Umschalten per `/jails option <name> <true|false>`.
 | `muteChat` | ✘ | Gefangene können nicht chatten |
 | `actionBar` | ✔ | Restzeit anzeigen |
 | `broadcast` | ✘ | Jail/Unjail allen ankündigen |
+
+## Bestätigung nach Verbindungsabbruch
+
+Verliert ein Gefangener die Verbindung (oder loggt sich aus), bekommt er beim nächsten Login
+eine Abfrage mit klickbarem **[ JA ]**. Er kann auch einfach `ja` in den Chat schreiben oder
+`/jailconfirm` eingeben. Solange die Abfrage offen ist, läuft seine Haftzeit nicht weiter und
+er kann nicht chatten. Server-Neustarts zählen nicht.
+
+Ohne Bestätigung innerhalb der Frist:
+1. Die Haft wird verlängert (unbefristet bleibt unbefristet)
+2. Der Strafbefehl läuft (Standard: 2 Strafpunkte in SimpleAutoMod, nur wenn installiert)
+3. Admins bekommen eine Meldung, danach startet eine neue Abfrage
+4. Nach `kickAfter` verpassten Abfragen wird er gekickt, beim nächsten Login geht es weiter
+
+Einstellbar in `config/simplejail.json` unter `confirm`, danach `/jails reload`:
+
+| Feld | Standard | Bedeutung |
+|---|---|---|
+| `enabled` | `true` | Abfrage an/aus |
+| `timeoutSec` | `60` | Zeit zum Bestätigen |
+| `penaltySec` | `1800` | Verlängerung pro verpasster Abfrage |
+| `penaltyCommand` | `automod strike {player} 2 Jail-Bestaetigung verweigert` | Befehl ohne `/`, leer = aus |
+| `kickAfter` | `3` | Kick nach so vielen verpassten Abfragen, `0` = nie |
 
 ## Aus dem Quellcode bauen
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0]
+
+- Bestätigung nach Verbindungsabbruch im Jail: Abfrage mit `ja` bzw. `/jailconfirm`,
+  sonst Haftverlängerung, optional SimpleAutoMod-Strafpunkte und Kick nach mehreren Versuchen
+- Während der Abfrage läuft die Haftzeit nicht und der Chat ist gesperrt
+- Neue Einstellungen unter `confirm` in `config/simplejail.json`
+
 ## [1.0.0] – erstes öffentliches Release
 
 - Mehrere benannte Jails/Zellen (`/setjail`, `/deljail`, `/jailtp`, `/jails`)

@@ -40,6 +40,7 @@ import static de.smp.simplejail.SimpleJail.msg;
  * /jails                                       Uebersicht ueber Jails und Gefangene
  * /jails option [name] [true|false]            Einstellungen anzeigen / aendern
  * /jails reload                                config/simplejail.json neu laden
+ * /jailconfirm                                 Gefangener bestaetigt nach Verbindungsabbruch (alle Spieler)
  */
 final class JailCommands {
 
@@ -60,6 +61,17 @@ final class JailCommands {
     private JailCommands() {}
 
     static void register(CommandDispatcher<CommandSourceStack> d) {
+        // Fuer Gefangene: Bestaetigung nach Verbindungsabbruch (kein OP noetig)
+        d.register(Commands.literal("jailconfirm")
+            .executes(c -> {
+                ServerPlayer p = c.getSource().getPlayerOrException();
+                if (!RejoinConfirm.confirm(p)) {
+                    c.getSource().sendFailure(msg("§7Es gibt gerade nichts zu bestaetigen."));
+                    return 0;
+                }
+                return 1;
+            }));
+
         d.register(Commands.literal("jail")
             .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
             .then(Commands.argument("spieler", EntityArgument.player())
