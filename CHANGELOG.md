@@ -1,6 +1,6 @@
 # Changelog
 
-## [1.1.0]
+## [2.1.0]
 
 - Bestätigung nach Verbindungsabbruch im Jail: Abfrage mit `ja` bzw. `/jailconfirm`,
   sonst Haftverlängerung, optional SimpleAutoMod-Strafpunkte und Kick nach mehreren Versuchen
